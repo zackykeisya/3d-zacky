@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>by : zacky keisya — Journal Configurator</title>
+<style>
+:root{--bg:#F4F1EC;--card:#fff;--ink:#23211F;--inv:#fff;--mute:#857f76;--line:#e4dfd7;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1a18;--card:#262321;--ink:#f2ede5;--inv:#1c1a18;--mute:#9b948a;--line:#3a3631;color-scheme:dark}}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 16px}
+h1{margin:0;font:italic 400 21px Georgia,serif;letter-spacing:.03em;grid-column:2}
+#reset{justify-self:end;background:none;border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:12px}
+#view{position:relative;flex:0 0 46%;min-height:230px}
+#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:0}
+.oc{position:absolute;z-index:2;left:14px;top:6px;display:flex;border:1px solid var(--ink);border-radius:20px;overflow:hidden;background:var(--card)}
+.oc button{background:none;border:0;padding:6px 18px;font-size:13px}
+.oc button.on{background:var(--ink);color:var(--inv)}
+.zm{position:absolute;z-index:2;right:14px;top:6px;display:flex;flex-direction:column;gap:6px}
+.zm button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:16px}
+#panel{flex:1;overflow:auto;background:var(--card);border-top:1px solid var(--line);overscroll-behavior:contain}
+.sh{width:100%;display:flex;gap:10px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 16px;text-align:left}
+.sh span{font-weight:600;flex:0 0 auto}.sh em{flex:1;color:var(--mute);font-style:normal;font-size:12px;text-align:right;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sh b{width:16px;text-align:center}
+.sb{padding:12px 16px 16px;border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chip{background:none;border:1px solid var(--line);border-radius:20px;padding:6px 14px}
+.chip small{color:var(--mute)}.chip.on{background:var(--ink);color:var(--inv);border-color:var(--ink)}.chip.on small{color:inherit;opacity:.7}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.lab{font-size:12px;color:var(--mute);margin-top:4px}
+.tin{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--ink);margin:4px 0 12px}
+.tin input{flex:1;border:0;background:none;color:var(--ink);font:inherit;padding:6px 0;outline:0}.tin span{font-size:12px;color:var(--mute)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--card);border-top:1px solid var(--line)}
+footer small{display:block;color:var(--mute);font-size:11px}footer strong{font-size:18px}
+#cta{background:var(--ink);color:var(--inv);border:0;border-radius:24px;padding:12px 26px;letter-spacing:.06em}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+#modal.on{display:flex}
+#modal div{background:var(--card);border-radius:12px;padding:18px;max-width:420px;width:100%}
+#modal h2{margin:0 0 10px;font:italic 400 18px Georgia,serif}
+#modal pre{white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:8px;font:12px/1.5 ui-monospace,Menlo,monospace;max-height:50vh;overflow:auto;margin:0 0 12px}
+#modal .b{display:flex;gap:8px;justify-content:flex-end}
+#modal button{border:1px solid var(--ink);background:none;border-radius:20px;padding:8px 18px}#modal button.p{background:var(--ink);color:var(--inv)}
+@media(min-width:900px){body{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:auto 1fr auto}header{grid-column:1/3}#view{grid-row:2/4;flex:none;min-height:0}#panel{grid-column:2;grid-row:2;border-left:1px solid var(--line)}footer{grid-column:2;grid-row:3}}
+</style></head>
+<body>
+<header><h1>by : zacky keisya</h1><button id="reset">reset</button></header>
+<div id="view">
+ <div class="oc"><button id="bClose" class="on">close</button><button id="bOpen">open</button></div>
+ <div class="zm"><button id="zIn" aria-label="zoom in">+</button><button id="zOut" aria-label="zoom out">−</button><button id="zRst" aria-label="reset view">⟲</button></div>
+</div>
+<div id="panel"></div>
+<footer><div><small>total</small><strong id="total"></strong></div><button id="cta">add to cart</button></footer>
+<div id="modal"><div><h2>Ringkasan pesanan</h2><pre id="sum"></pre><div class="b"><button id="mClose">tutup</button><button id="mCopy" class="p">salin spesifikasi</button></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const COL={'caramel oat':'#b98556','deep espresso':'#3b2a22','sage moss':'#7d8a5e','slate indigo':'#3e4c6b','terracotta clay':'#b5593c',sandstone:'#d3bf9e','plum berry':'#6d3550','forest pine':'#2f4a3d','warm pewter':'#8a8782',cinnamon:'#9c5a33','olive mist':'#a2a47a','burgundy wine':'#6b1f2e'};
+const POCKET=['caramel oat','deep espresso','terracotta clay','sage moss','slate indigo','burgundy wine'];
+const RIBC={'warm brass':'#b8923f','champagne silver':'#cfc7b5','muted crimson':'#a63d40','cobalt slate':'#35527d','burnt amber':'#c26a1f','emerald sage':'#4f8a6c','soft rose':'#d99aa6','deep plum':'#5a2d5a','matte charcoal':'#38363a'};
+const EMB={standard:'#2a2420',...RIBC};
+const LK={pocket:COL,thread:COL,outerCol:RIBC,innerCol:RIBC,cornerCol:EMB,flapCol:EMB};
+const DIM={pocket:[.9,1.4],a6:[1.05,1.48],xl:[1.2,1.9],a5:[1.48,2.1],a4:[2.1,2.97]};
+const PRICE={format:{pocket:450,a6:550,xl:650,a5:750,a4:950},trifold:{no:0,yes:150},outer:{single:0,double:60},inner:{no:0,triple:90},corner:{no:0,yes:80},flap:{no:0,yes:120}};
+const DEF={format:'a5',trifold:'no',pocket:'deep espresso',thread:'caramel oat',outer:'single',outerCol:'muted crimson',inner:'no',innerCol:'muted crimson',cornerText:'',corner:'no',cornerCol:'standard',flap:'no',l1:'',l2:'',flapCol:'standard'};
+let S={...DEF};
+const YN=['no','yes'];
+const SEC=[
+ ['Format','format',[['c','format',Object.keys(DIM)]]],
+ ['Make it trifold','trifold',[['c','trifold',YN]]],
+ ['Pockets','pocket',[['s','pocket',POCKET,'back pocket colour']]],
+ ['Thread','thread',[['s','thread',Object.keys(COL),'thread colour']]],
+ ['Outside ribbons','outer',[['c','outer',['single','double']],['s','outerCol',Object.keys(RIBC),'ribbon colour']]],
+ ['Inside ribbons','inner',[['c','inner',['no','triple']],['s','innerCol',Object.keys(RIBC),'ribbon colour']]],
+ ['Embossing (bottom right corner)','corner',[['c','corner',YN],['t','cornerText',20,'your text'],['s','cornerCol',Object.keys(EMB),'embossing colour']]],
+ ['Emboss the flap','flap',[['c','flap',YN],['t','l1',20,'first line'],['t','l2',20,'second line'],['s','flapCol',Object.keys(EMB),'embossing colour']]]
+];
+const GATE={inner:'triple',corner:'yes',flap:'yes'};
+const OPEN=new Set(['format']);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const total=()=>1000*(PRICE.format[S.format]+PRICE.trifold[S.trifold]+PRICE.outer[S.outer]+PRICE.inner[S.inner]+PRICE.corner[S.corner]+PRICE.flap[S.flap]);
+const idr=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+
+/* ---------- procedural helpers ---------- */
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function grain(g,x,y,w,h,base,a){g.fillStyle=base;g.fillRect(x,y,w,h);const n=w*h/7;for(let i=0;i<n;i++){g.fillStyle=Math.random()<.5?`rgba(0,0,0,${Math.random()*a})`:`rgba(255,255,255,${Math.random()*a*.7})`;g.fillRect(x+Math.random()*w,y+Math.random()*h,1+Math.random()*2.2,1+Math.random()*2.2)}}
+const lt=(h,t)=>{const n=parseInt(h.slice(1),16);return'#'+[16,8,0].map(s=>{const v=(n>>s)&255;return Math.round(t<0?v*(1+t):v+(255-v)*t).toString(16).padStart(2,'0')}).join('')};
+const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16)&255)*.3+((n>>8)&255)*.6+(n&255)*.1};
+/* jahitan putus-putus dengan sudut kanan membulat */
+function stitch(g,w,h,col,r){const i=w*.04;g.save();g.setLineDash([9,7]);g.lineWidth=2.4;g.strokeStyle=col;g.lineCap='round';g.beginPath();g.moveTo(i,i);g.lineTo(w-i-r,i);g.arcTo(w-i,i,w-i,i+r,r);g.lineTo(w-i,h-i-r);g.arcTo(w-i,h-i,w-i-r,h-i,r);g.lineTo(i,h-i);g.closePath();g.stroke();g.restore()}
+function emb(g,t,x,y,sz,col,al,maxW){if(!t)return;g.font=`600 ${sz}px Georgia,serif`;while(g.measureText(t).width>maxW&&sz>8){sz--;g.font=`600 ${sz}px Georgia,serif`}
+ g.textAlign=al;g.textBaseline='middle';
+ if(col==='standard'){g.fillStyle='rgba(255,255,255,.28)';g.fillText(t,x+1.5,y+1.5);g.fillStyle='rgba(0,0,0,.55)';g.fillText(t,x,y)}
+ else{g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=3;g.shadowOffsetY=1.5;g.fillStyle=EMB[col];g.fillText(t,x,y);g.shadowBlur=0;g.shadowOffsetY=0}}
+const tex=c=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
+const bump=(w,h)=>{const c=cv(w,h);grain(c.getContext('2d'),0,0,w,h,'#808080',.5);return new THREE.CanvasTexture(c)};
+
+/* panel membulat: badan extrude ber-bevel + dua lapis permukaan bertekstur (engsel di x=0, sudut bulat di sisi bebas) */
+function rshape(w,h,r){const s=new THREE.Shape();s.moveTo(0,-h/2);s.lineTo(w-r,-h/2);s.quadraticCurveTo(w,-h/2,w,-h/2+r);s.lineTo(w,h/2-r);s.quadraticCurveTo(w,h/2,w-r,h/2);s.lineTo(0,h/2);s.closePath();return s}
+function panel(w,h,d,r,mF,mB,edge){
+ const g=new THREE.Group(),sh=rshape(w,h,r),bt=Math.min(d*.28,.012);
+ const e=new THREE.ExtrudeGeometry(sh,{depth:d-2*bt,bevelEnabled:true,bevelThickness:bt,bevelSize:bt*.7,bevelSegments:3,curveSegments:10});
+ e.translate(0,0,-(d-2*bt)/2);g.add(new THREE.Mesh(e,edge));
+ const mk=(mat,back)=>{const pg=new THREE.ShapeGeometry(sh,10),p=pg.attributes.position,u=pg.attributes.uv;
+  for(let i=0;i<p.count;i++){const x=p.getX(i)/w;u.setXY(i,back?1-x:x,p.getY(i)/h+.5)}
+  const m=new THREE.Mesh(pg,mat);m.position.z=(back?-1:1)*(d/2+.001);return m};
+ g.add(mk(mF,0),mk(mB,1));return g}
+
+/* ---------- scene ---------- */
+const view=$('#view');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;
+view.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(35,1,.05,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0xd8cdbb,.95));
+const d1=new THREE.DirectionalLight(0xffffff,.85);d1.position.set(3,4,5);scene.add(d1);
+const d2=new THREE.DirectionalLight(0xfff0dd,.35);d2.position.set(-4,1,3);scene.add(d2);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.zoomSpeed=.7;controls.enablePan=false;
+let root,book,fp,fl,spine,home={d:0};
+const anim={p:0,o:0,t:0},clock=new THREE.Clock();
+const T=.04,Dp=.28,CZ=Dp+1.6*T,sm=x=>x*x*(3-2*x);
+
+function build(){
+ if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{m.map&&m.map.dispose();m.bumpMap&&m.bumpMap.dispose();m.dispose()})})}
+ const [W,H]=DIM[S.format],F=W*.5,R=Math.min(W,H)*.05,pw=512,ph=Math.round(512*H/W),rp=R/W*pw;
+ const lc=COL[S.thread],inn=lt(lc,.28),sc=lum(lc)>150?lt(lc,-.45):lt(lc,.55),edge=new THREE.MeshStandardMaterial({color:lc,roughness:.8});
+ const M=(w,h,base,fn,mir)=>{const c=cv(w,h),g=c.getContext('2d');grain(g,0,0,w,h,base,.18);
+  g.save();if(mir){g.translate(w,0);g.scale(-1,1)}stitch(g,w,h,sc,rp*w/pw);g.restore();fn&&fn(g,w,h);
+  return new THREE.MeshStandardMaterial({map:tex(c),bumpMap:bump(w,h),bumpScale:2,roughness:.62,side:mir?THREE.BackSide:THREE.FrontSide})};
+ const flapTxt=(g,w,h)=>{if(S.flap!=='yes')return;emb(g,S.l1,w/2,h*.17,w*.075,S.flapCol,'center',w*.8);emb(g,S.l2,w/2,h*.17+w*.09,w*.055,S.flapCol,'center',w*.8)};
+ const cornerTxt=(g,w,h)=>{if(S.corner==='yes')emb(g,S.cornerText,w-w*.09,h-h*.07,w*.05,S.cornerCol,'right',w*.6)};
+ const outerF=M(pw,ph,lc,(g,w,h)=>{flapTxt(g,w,h);cornerTxt(g,w,h)},0);
+ const innerF=M(pw,ph,inn,(g,w,h)=>flapTxt(g,w,h),1);
+ const outerB=M(pw,ph,lc,null,1);
+ const pc=COL[S.pocket];
+ const innerB=M(pw,ph,inn,(g,w,h)=>{const x=w*.07,y=h*.45,pw2=w*.86,ph2=h*.5;grain(g,x,y,pw2,ph2,pc,.2);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x,y,pw2,3);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x,y+3,pw2,6);
+  const sp=lum(pc)>150?lt(pc,-.45):lt(pc,.55);g.save();g.setLineDash([8,6]);g.strokeStyle=sp;g.lineWidth=2.2;g.beginPath();g.moveTo(x+8,y+14);g.lineTo(x+8,y+ph2-8);g.lineTo(x+pw2-8,y+ph2-8);g.lineTo(x+pw2-8,y+14);g.stroke();g.restore();cornerTxt(g,w,h)},0);
+ const pgc=cv(pw,ph),pg=pgc.getContext('2d');pg.fillStyle='#f5eedf';pg.fillRect(0,0,pw,ph);pg.strokeStyle='rgba(120,110,95,.25)';for(let y=ph*.12;y<ph*.95;y+=ph/28){pg.beginPath();pg.moveTo(pw*.08,y);pg.lineTo(pw*.92,y);pg.stroke()}
+ const pageEdge=new THREE.MeshStandardMaterial({color:0xf1e9d6,roughness:.9});
+ const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+
+ root=new THREE.Group();book=new THREE.Group();root.add(book);
+ book.add(panel(W,H,T,R,innerB,outerB,edge));
+ spine=box(T*.9,H,1,edge);book.add(spine);
+ const pages=box(W*.95,H*.95,Dp,[pageEdge,pageEdge,pageEdge,pageEdge,new THREE.MeshStandardMaterial({map:tex(pgc),roughness:.9}),pageEdge]);pages.position.set(W*.495,0,T/2+Dp/2);book.add(pages);
+ fp=new THREE.Group();book.add(fp);
+ fp.add(panel(W,H,T,R,outerF,innerF,edge));
+ fl=new THREE.Group();fl.position.x=W;fp.add(fl);
+ fl.add(panel(F,H*.99,T*.3,R,M(pw>>1,ph,lc,null,0),M(pw>>1,ph,inn,null,1),edge));fl.visible=S.trifold==='yes';
+ const rm=c=>new THREE.MeshStandardMaterial({color:RIBC[c],roughness:.4});
+ (S.outer==='double'?[.84,.7]:[.8]).forEach(p=>{const r=box(W*.035,H*1.02,T*1.5,rm(S.outerCol));r.position.x=W*p;fp.add(r)});
+ if(S.inner==='triple')[[.2,1.04],[.3,.98],[.4,1.1]].forEach(([p,l])=>{const r=box(W*.026,H*l,.006,rm(S.innerCol));r.position.set(W*p,H*.475-H*l/2,T/2+Dp+.004);book.add(r)});
+ const sc2=cv(128,128),sg=sc2.getContext('2d'),gr=sg.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(0,0,0,.3)');gr.addColorStop(1,'rgba(0,0,0,0)');sg.fillStyle=gr;sg.fillRect(0,0,128,128);
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(W*3.6,W*1.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc2),transparent:true,depthWrite:false}));
+ sh.rotation.x=-Math.PI/2;sh.position.set(0,-H/2-.03,Dp/2);root.add(sh);
+ scene.add(root);pose();
+}
+/* cover berputar di engsel (spine); flap membuka di paruh kedua gerakan */
+function pose(){
+ const [W]=DIM[S.format],o=anim.o,F=W*.5,fo=sm(Math.min(1,Math.max(0,(o-.4)/.6))),tri=S.trifold==='yes';
+ fp.rotation.y=-o*Math.PI;fp.position.z=CZ*(1-o);
+ fl.rotation.y=(1-fo)*Math.PI;fl.position.z=-.6*T*(1-fo);
+ spine.scale.z=CZ*(1-o)+T;spine.position.set(-T*.45,0,spine.scale.z/2-T/2);
+ book.position.x=-W/2*(1-o)+(tri?F/2*o:0);   /* menjaga buku tetap di tengah frame */
+}
+function fitD(o){const [W,H]=DIM[S.format],span=W*(1+o)+(S.trifold==='yes'?W*.5*o:0),vt=Math.tan(camera.fov*Math.PI/360);return Math.max(H*1.25/2/vt,span*1.25/2/(vt*camera.aspect))+.4}
+function setLimits(d){home.d=d;controls.minDistance=d*.35;controls.maxDistance=d*2.4}
+function resetView(){const d=fitD(anim.o);setLimits(d);controls.target.set(0,0,.1);camera.position.set(0,d*.12,d);controls.update()}
+function zoom(f){const v=camera.position.clone().sub(controls.target).multiplyScalar(f),L=v.length();if(L<controls.minDistance||L>controls.maxDistance)return;camera.position.copy(controls.target).add(v)}
+function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(size).observe(view);
+(function loop(){
+ requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+ const diff=anim.t-anim.p;if(diff)anim.p+=Math.sign(diff)*Math.min(Math.abs(diff),dt/1.1);
+ anim.o=sm(anim.p);
+ if(book)pose();
+ const nd=fitD(anim.o);   /* kamera otomatis menjauh saat buku terbuka lebar */
+ if(home.d&&Math.abs(nd-home.d)>1e-4){const k=nd/home.d;camera.position.copy(controls.target).add(camera.position.clone().sub(controls.target).multiplyScalar(k));setLimits(nd)}
+ controls.update();renderer.render(scene,camera);
+})();
+
+/* ---------- UI ---------- */
+function summ(id){
+ if(id==='format'||id==='trifold'||id==='pocket'||id==='thread')return S[id];
+ if(id==='outer')return`${S.outer}, ${S.outerCol}`;
+ if(id==='inner')return S.inner==='no'?'no':`triple, ${S.innerCol}`;
+ if(id==='corner')return S.corner==='no'?'no':`“${S.cornerText}”, ${S.cornerCol}`;
+ return S.flap==='no'?'no':`“${S.l1}${S.l2?' / '+S.l2:''}”, ${S.flapCol}`;
+}
+function fld([ty,k,o,lab]){
+ if(ty==='c')return`<div class="row">${o.map(v=>`<button class="chip ${S[k]===v?'on':''}" data-k="${k}" data-v="${v}">${v}${k==='format'||PRICE[k][v]?` <small>${k==='format'?'':'+'}${PRICE[k][v]}k</small>`:''}</button>`).join('')}</div>`;
+ if(ty==='s')return`<div class="lab">${lab}: ${S[k]}</div><div class="row">${o.map(v=>`<button class="sw ${S[k]===v?'on':''}" title="${v}" aria-label="${v}" style="background:${LK[k][v]}" data-k="${k}" data-v="${v}"></button>`).join('')}</div>`;
+ return`<div class="lab">${lab}</div><div class="tin"><input data-t="${k}" maxlength="${o}" value="${esc(S[k])}" placeholder="${lab}"><span id="c_${k}">${S[k].length}/${o}</span></div>`;
+}
+function renderPanel(){
+ const top=$('#panel').scrollTop;
+ $('#panel').innerHTML=SEC.map(([t,id,f])=>{const op=OPEN.has(id);return`<section><button class="sh" data-sec="${id}"><span>${t}</span><em>${esc(summ(id))}</em><b>${op?'−':'+'}</b></button>${op?`<div class="sb">${f.map((x,i)=>(i===0||!GATE[id]||S[id]===GATE[id])?fld(x):'').join('')}</div>`:''}</section>`}).join('');
+ $('#panel').scrollTop=top;
+}
+function price(){$('#total').textContent=idr(total())}
+function refresh(){renderPanel();build();price()}
+$('#panel').addEventListener('click',e=>{
+ const s=e.target.closest('[data-sec]');if(s){const id=s.dataset.sec;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);return renderPanel()}
+ const b=e.target.closest('[data-k]');if(!b)return;S[b.dataset.k]=b.dataset.v;refresh();if(b.dataset.k==='format')resetView();
+});
+let pend=0;
+$('#panel').addEventListener('input',e=>{const k=e.target.dataset.t;if(!k)return;S[k]=e.target.value;$('#c_'+k).textContent=`${S[k].length}/${e.target.maxLength}`;
+ const sec=e.target.closest('section');sec.querySelector('.sh em').textContent=summ(sec.querySelector('.sh').dataset.sec);
+ cancelAnimationFrame(pend);pend=requestAnimationFrame(()=>build());});
+function setOpen(v){anim.t=v?1:0;$('#bOpen').classList.toggle('on',!!v);$('#bClose').classList.toggle('on',!v)}
+$('#bOpen').onclick=()=>setOpen(1);$('#bClose').onclick=()=>setOpen(0);
+$('#zIn').onclick=()=>zoom(.85);$('#zOut').onclick=()=>zoom(1.18);$('#zRst').onclick=resetView;
+$('#reset').onclick=()=>{S={...DEF};setOpen(0);refresh();resetView()};
+function spec(){
+ return[`by : zacky keisya — Leather Journal`,`Format: ${S.format.toUpperCase()}`,`Trifold: ${S.trifold}`,`Back pocket: ${S.pocket}`,`Thread / leather: ${S.thread}`,`Outside ribbons: ${S.outer} (${S.outerCol})`,`Inside ribbons: ${S.inner==='no'?'no':'triple ('+S.innerCol+')'}`,
+ `Corner embossing: ${S.corner==='no'?'no':`“${S.cornerText}” (${S.cornerCol})`}`,`Flap embossing: ${S.flap==='no'?'no':`“${S.l1}” / “${S.l2}” (${S.flapCol})`}`,'',`Total: ${idr(total())}`].join('\n');
+}
+$('#cta').onclick=()=>{$('#sum').textContent=spec();$('#modal').classList.add('on')};
+$('#mClose').onclick=()=>$('#modal').classList.remove('on');
+$('#mCopy').onclick=async()=>{const t=spec();try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}$('#mCopy').textContent='tersalin ✓';setTimeout(()=>$('#mCopy').textContent='salin spesifikasi',1500)};
+refresh();size();resetView();
+</script>
+</body></html>
